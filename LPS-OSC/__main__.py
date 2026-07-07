@@ -113,6 +113,8 @@ async def initialize_lps_params():
     play_sound("Initialized")
 
     LPSMI._globals["TIMEOUT_FLAG"] = False
+    
+    LPSMI.vrc_osc_dict["LPS/Approximation T-Pose"] = 0
 
     print(f"{Fore.LIGHTGREEN_EX}LPS initialized! Found LPS version v{str(LPSMI.lps_version)}{Style.RESET_ALL}")
 

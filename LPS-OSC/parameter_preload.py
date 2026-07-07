@@ -123,6 +123,10 @@ PARAMETER_PRELOAD = {
         {
             "name": "LPS/Version_PATCH",
             "value": -1
+        },
+        {
+            "name": "LPS/Approximation T-Pose",
+            "value": 1
         }
     ],
     "joint_init": [
