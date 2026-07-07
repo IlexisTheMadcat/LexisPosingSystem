@@ -17,8 +17,6 @@ from pythonosc.osc_message_builder import OscMessageBuilder
 from pythonosc.osc_bundle_builder import OscBundleBuilder
 from pythonosc.osc_bundle_builder import IMMEDIATELY
 
-import constants as c
-
 class OSCParameterDict(MutableMapping):
     """
     A dict-like object for OSC parameters. Automatically sends OSC messages. \n
