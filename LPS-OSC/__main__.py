@@ -11,7 +11,7 @@
 # ############################################################################################################################
 
 # TO ACTIAVTE VENV, DRAG ".venv/Scripts/Activate.ps1" INTO POWERSHELL
-# __main__.py must be run from the parent directory (LPS-OSC) to work properly
+# __main__.py must be run from its directory (LPS-OSC) to work properly
 # TO CREATE EXE:
 # Be in ./
 # >>> pyinstaller --onefile LPS-OSC/__main__.py -n LPS-OSC.exe
