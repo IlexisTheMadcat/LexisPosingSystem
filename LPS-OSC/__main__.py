@@ -36,7 +36,7 @@ import constants as c
 from parameter_preload import PARAMETER_PRELOAD
 
 LPS_OSC_VERSION = ver("1.0.4")
-LPS_VERSIONS = (ver("1.2.1"), ver("1.2.2")) # min, max tested LPS versions
+LPS_VERSIONS = (ver("1.2.2")) # min, max tested LPS versions
 
 ColorizeTerminal()
 InitMixer()
