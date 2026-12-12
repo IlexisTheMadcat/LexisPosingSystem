@@ -73,7 +73,7 @@ def undo_table(dict_item, history=[], position=-1):
         
         position -= 1
         
-        print(f"Undid {action}")
+        print(f"Undid {action}", "                        ")
 
         return history, position
 
@@ -91,7 +91,7 @@ def redo_table(dict_item, history=[], position=-1):
         for joint, value in zip(joints, values[1]):
             dict_item[joint] = value
 
-        print(f"Redid {action}")
+        print(f"Redid {action}", "                        ")
 
         return history, position
 
@@ -217,7 +217,7 @@ async def wait_for_condition(_callable, timeout=0, debug=None, poll_rate=0.1) ->
         time_waited = 0
         while True:
             if debug: 
-                print(debug)
+                print(debug, "                        ")
 
             if callable(_callable):
                 if asyncio.iscoroutinefunction(_callable):
