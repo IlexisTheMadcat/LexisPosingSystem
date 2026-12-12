@@ -251,27 +251,20 @@ async def main_loop():
 
         # MOVE JOINT VIA RADIALS OR JOYSTICKS
         if (LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 0 and LPSMI.vrc_osc_dict["LPS/Active_Joint"] < 194) or \
-            LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 200:
-            # 100 is joysticks (compensated)
-            # 194-196 is move gadget (ignored) 
-            # 200 is facials
+           (LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 200 and LPSMI.vrc_osc_dict["LPS/Active_Joint"] <= 243):
+            # 100+ is joysticks for 0+ (compensated)
+            # 194-196 is move controls (ignored here) 
+            # 200-243 is facials
             
             play_sound("Command_Start")
 
-            # using joysticks
-            if LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 100:
+            active_joint = LPSMI.vrc_osc_dict["LPS/Active_Joint"]
 
-                active_joint = LPSMI.vrc_osc_dict["LPS/Active_Joint"]-100
+            # if active_joint is still > 100,
+            # implies use of facials. do nothing else for now
 
-                if active_joint > 100:  # implies use of facials, adjust to joint index bounds
-
-                    active_joint -= 7
-
-            else:  # radials
-
-                active_joint = LPSMI.vrc_osc_dict["LPS/Active_Joint"]
-                
-            joint_index_grouped_result = c.JOINT_INDEX_GROUPED(active_joint)
+            # if using joysticks, compensate for joystick offset
+            joint_index_grouped_result = c.JOINT_INDEX_GROUPED(active_joint, is_joystick = LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 100 and LPSMI.vrc_osc_dict["LPS/Active_Joint"] < 201)
 
             last_values = [LPSMI.vrc_osc_dict[x] for x in joint_index_grouped_result["joints"]]
             await wait_for_condition(lambda: LPSMI.vrc_osc_dict["LPS/Active_Joint"] == 0)  # Wait for the active joint to be released
@@ -319,7 +312,78 @@ async def main_loop():
                 )
 
                 play_sound("Command_End")
+
+        # MOVE PUPPET VIA RADIALS OR JOYSTICKS
+        if LPSMI.vrc_osc_dict["LPS/Active_Joint"] >= 194 and LPSMI.vrc_osc_dict["LPS/Active_Joint"] <= 196:
+            # 194-196 is move controls 
+            # joysticks and manual controls use the same values, so no need to check for joysticks here
+
+            play_sound("Command_Start")
+
+            active_joint = LPSMI.vrc_osc_dict["LPS/Active_Joint"]
+
+            joint_index_grouped_result = c.JOINT_INDEX_GROUPED(active_joint, is_joystick = False)
+
+            last_values = [LPSMI.vrc_osc_dict[x] for x in joint_index_grouped_result["joints"]]
+            await wait_for_condition(lambda: LPSMI.vrc_osc_dict["LPS/Active_Joint"] == 0)  # Wait for the active joint to be released
+            new_values = [LPSMI.vrc_osc_dict[x] for x in joint_index_grouped_result["joints"]]
+
+            if new_values != last_values:
+
+                LPSMI.update_lps_history(
+                    f"Move", 
+                    joint_index_grouped_result['joints'],
+                    (last_values, new_values),
+                    LPSMI.vrc_osc_dict["LPS/Selected_Puppet"]
+                )
+
+                play_sound("Command_End")
+
+        # MOVE PUPPET VIA MOVE GADGET
+        if LPSMI.vrc_osc_dict["LPS_Move_Gadget_IsGrabbed"] == 1:
             
+            play_sound("Command_Start")
+
+            move_joints = [
+                "201_Hips_X_Move",
+                "202_Hips_Y_Move",
+                "203_Hips_Z_Move"
+            ]
+
+            last_values = [LPSMI.vrc_osc_dict[x] for x in move_joints]
+            await wait_for_condition(lambda: LPSMI.vrc_osc_dict["LPS_Move_Gadget_IsGrabbed"] == 0)  # Wait for the active joint to be released
+            new_values = [LPSMI.vrc_osc_dict[x] for x in move_joints]
+
+            if new_values != last_values:
+            
+                LPSMI.update_lps_history(
+                    f"Move using Move Gadget", 
+                    move_joints,
+                    (last_values, new_values),
+                    LPSMI.vrc_osc_dict["LPS/Selected_Puppet"]
+                )
+
+                play_sound("Command_End")
+
+        # SCALE
+        if LPSMI.vrc_osc_dict["LPS/Puppet_Scale_Radial"] == 1:
+            
+            play_sound("Command_Start")
+
+            last_values = [LPSMI.vrc_osc_dict["204 Hips Scale"]]
+            await wait_for_condition(lambda: LPSMI.vrc_osc_dict["LPS/Puppet_Scale_Radial"] == 0)  # Wait for the active joint to be released
+            new_values = [LPSMI.vrc_osc_dict["204 Hips Scale"]]
+
+            if new_values != last_values:
+            
+                LPSMI.update_lps_history(
+                    f"Scale Puppet", 
+                    ["204 Hips Scale"],
+                    (last_values, new_values),
+                    LPSMI.vrc_osc_dict["LPS/Selected_Puppet"]
+                )
+
+                play_sound("Command_End")
 
         # COPY TO LEFT EYE
         if LPSMI.vrc_osc_dict["LPS/Copy_To_Left_Eye"]:
@@ -564,7 +628,7 @@ async def osc_handshake():
         if elapsed_ms >= 5000:
             elapsed_ms = 5000
 
-        print("  Handshake ping: " + (">" if elapsed_ms > 5000 else "") + (f"{Fore.LIGHTGREEN_EX}" if elapsed_ms < 250 else f"{Fore.LIGHTYELLOW_EX}" if elapsed_ms < 500 else f"{Fore.LIGHTRED_EX}") + f"{elapsed_ms} ms{Style.RESET_ALL}" + " "*5, end="\r")
+        print("| Handshake ping: " + (">" if elapsed_ms > 5000 else "") + (f"{Fore.LIGHTGREEN_EX}" if elapsed_ms < 250 else f"{Fore.LIGHTYELLOW_EX}" if elapsed_ms < 500 else f"{Fore.LIGHTRED_EX}") + f"{elapsed_ms} ms{Style.RESET_ALL}" + " "*5, end="\r")
 
 async def lps_handshake():
 
