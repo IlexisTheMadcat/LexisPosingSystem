@@ -46,7 +46,9 @@ with open("Presets/Poses/preset_1.lpspose", "r", encoding='utf-8') as f:
     JOINT_INDEX = sorted([param["name"] for param in reference_data["parameters"]])
     JOINT_INDEX.insert(0, "placeholder")  # Aligns joints to the Active Joint parameter
 
-def JOINT_INDEX_GROUPED(joint_number) -> list:  # get joint group for undo history
+def JOINT_INDEX_GROUPED(joint_number, is_joystick = False) -> list:  # get joint group for undo history
+    if is_joystick: joint_number -= 100  # compensate for joystick offset
+    
     if joint_number in range(1,4):  # Hips XYZ
         return {"group": "Hips XYZ", "joints": [JOINT_INDEX[x] for x in range(1,4)]}
     if joint_number in range(4,7):  # Spine XYZ
@@ -97,8 +99,12 @@ def JOINT_INDEX_GROUPED(joint_number) -> list:  # get joint group for undo histo
         return {"group": "Right Foot XY", "joints": [JOINT_INDEX[x] for x in range(91,93)]}
     if joint_number in [93]:  # Right Toe X
         return {"group": "Right Toe X", "joints": [JOINT_INDEX[93]]}
-    if joint_number in range(94,137):  # All facials
+    if joint_number in range(194,197):  # Move
+        return {"group": "Move", "joints": ["201 Hips X Move", "202 Hips Y Move", "203 Hips Z Move"]}
+    if joint_number in range(201,244):  # All facials
         return {"group": "Facial", "joints": JOINT_INDEX[-43:]}
+    else:
+        raise ValueError(f"Invalid joint number: {joint_number}. Must be in the range of 1-93 for joints, or 194-196 for Move, or 201-243 for Facials.")
 
 HAND_SIDE_SAVE_TEMPLATE = {
     "left": {
