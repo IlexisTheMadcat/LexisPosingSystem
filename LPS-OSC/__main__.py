@@ -35,8 +35,8 @@ validate_config()
 import constants as c
 from parameter_preload import PARAMETER_PRELOAD
 
-LPS_OSC_VERSION = ver("1.0.3")
-LPS_VERSIONS = (ver("1.2.1"), ver("1.2.1")) # min, max tested LPS versions
+LPS_OSC_VERSION = ver("1.0.4")
+LPS_VERSIONS = (ver("1.2.1"), ver("1.2.2")) # min, max tested LPS versions
 
 ColorizeTerminal()
 InitMixer()
@@ -54,6 +54,7 @@ LPSMI.vrc_osc_dict.update({dict_item["name"]: dict_item["value"] for dict_item i
 
 # Handler function for incoming OSC messages from VRC
 def parameter_handler(address, *args):
+    if len(args) == 0: pass
     LPSMI.vrc_osc_dict.receive_update(address, args[0])
 
 with open("Presets/Poses/preset_1.lpspose", "r", encoding='utf-8') as reference_file:  
@@ -248,9 +249,12 @@ async def main_loop():
 
                 play_sound("Command_End")
 
-        # MOVE JOINT
-        if (LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 0 and LPSMI.vrc_osc_dict["LPS/Active_Joint"] < 194) or LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 200:
-            # 100 is joysticks (compensated), 194-196 is move gadget (ignored), 200 is facials
+        # MOVE JOINT VIA RADIALS OR JOYSTICKS
+        if (LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 0 and LPSMI.vrc_osc_dict["LPS/Active_Joint"] < 194) or \
+            LPSMI.vrc_osc_dict["LPS/Active_Joint"] > 200:
+            # 100 is joysticks (compensated)
+            # 194-196 is move gadget (ignored) 
+            # 200 is facials
             
             play_sound("Command_Start")
 
@@ -283,6 +287,39 @@ async def main_loop():
                 )
 
                 play_sound("Command_End")
+
+
+        # MOVE JOINT VIA RIG PHYSBONE
+        if LPSMI.vrc_osc_dict["LPS_Rig_Physbone_IsGrabbed"] == 1:
+            # LPS_Rig_Physbone_IsGrabbed is all joints movable with the rig physbones
+
+            play_sound("Command_Start")
+
+            # remove fingers from the list of joints to track, since they are not moved with the rig physbones
+            physbone_joints = [
+                x for x in c.JOINT_INDEX if
+                    x != "placeholder" and
+                    x not in c.JOINT_INDEX_GROUPED(30)["joints"] and  # left fingers
+                    x not in c.JOINT_INDEX_GROUPED(58)["joints"] and  # right fingers
+                    x not in c.JOINT_INDEX_GROUPED(16)["joints"] and  # left eye
+                    x not in c.JOINT_INDEX_GROUPED(19)["joints"]      # right eye
+            ]
+
+            last_values = [LPSMI.vrc_osc_dict[x] for x in physbone_joints]
+            await wait_for_condition(lambda: LPSMI.vrc_osc_dict["LPS_Rig_Physbone_IsGrabbed"] == 0)  # Wait for the active joint to be released
+            new_values = [LPSMI.vrc_osc_dict[x] for x in physbone_joints]
+
+            if new_values != last_values:
+            
+                LPSMI.update_lps_history(
+                    f"Rotate using Physbone Rig (all joints)", 
+                    physbone_joints,
+                    (last_values, new_values),
+                    LPSMI.vrc_osc_dict["LPS/Selected_Puppet"]
+                )
+
+                play_sound("Command_End")
+            
 
         # COPY TO LEFT EYE
         if LPSMI.vrc_osc_dict["LPS/Copy_To_Left_Eye"]:
