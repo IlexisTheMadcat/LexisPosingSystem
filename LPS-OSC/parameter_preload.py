@@ -125,8 +125,16 @@ PARAMETER_PRELOAD = {
             "value": -1
         },
         {
-            "name": "LPS/Approximation T-Pose",
-            "value": 1
+            "name": "LPS/Approximation_T-Pose",
+            "value": 0
+        },
+        {
+            "name": "LPS_Move_Gadget_IsGrabbed",
+            "value": 0
+        },
+        {
+            "name": "LPS_Rig_Physbone_IsGrabbed",
+            "value": 0
         }
     ],
     "joint_init": [
