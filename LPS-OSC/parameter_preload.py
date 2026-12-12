@@ -129,6 +129,10 @@ PARAMETER_PRELOAD = {
             "value": 0
         },
         {
+            "name": "LPS/Puppet_Scale_Radial",
+            "value": 0
+        },
+        {
             "name": "LPS_Move_Gadget_IsGrabbed",
             "value": 0
         },
