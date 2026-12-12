@@ -114,7 +114,7 @@ class LPSMasterInstance:
                 history=self.ACTION_HISTORY3, position=self.ACTION_HISTORY_POSITION3)
         
         if self.ACTION_HISTORY_VERBOSE:
-            print(f"Puppet {puppet_number} |", action)
+            print(f"Puppet {puppet_number} |", action, "                        ")
 
 
     def lps_undo(self, puppet_number: int=0):
